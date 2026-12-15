@@ -318,7 +318,6 @@ body{font-family:'Avenir Next','Segoe UI Variable','Segoe UI',system-ui,-apple-s
     <div class="mc"><div class="ml">Log totali</div><div class="mv" id="tlogs">0</div></div>
   </div>
   <div id="du"></div>
-  <div class="mgrid"><div class="mc"><div class="ml">Litri mese</div><div class="mv" id="smonth">€0</div></div><div class="mc"><div class="ml">Consumo medio</div><div class="mv" id="cons">—</div></div><div class="mc"><div class="ml">Litri totali</div><div class="mv" id="stot">€0</div></div></div>
   <div class="card"><div class="ct">Km negli ultimi 6 mesi</div><div class="chart" id="chart"></div></div>
   <div class="card">
     <div class="ct">Aggiungi log km</div>
@@ -328,7 +327,7 @@ body{font-family:'Avenir Next','Segoe UI Variable','Segoe UI',system-ui,-apple-s
       <div class="fg"><label>Tipo</label>
         <select id="qtp"><option value="rifornimento">⛽ Rifornimento</option><option value="viaggio">🛣 Viaggio</option><option value="manutenzione">🔧 Manutenzione</option><option value="revisione">📋 Revisione</option><option value="altro">📌 Altro</option></select>
       </div>
-      <div class="fg full"><label>Litri (facoltativo)</label><input type="number" step="0.01" id="qlt" inputmode="decimal" placeholder="Facoltativo"></div><div class="fg full"><label>Note (facoltative)</label><input type="text" id="qnt" placeholder="Es. pieno da Eni A1..."></div>
+      <div class="fg full"><label>Note (facoltative)</label><input type="text" id="qnt" placeholder="Es. pieno da Eni A1..."></div>
     </div>
     <div class="brow"><button class="btn btn-p btn-full" onclick="addLog(1)">+ Aggiungi log</button></div>
   </div>
@@ -349,7 +348,7 @@ body{font-family:'Avenir Next','Segoe UI Variable','Segoe UI',system-ui,-apple-s
       <div class="fg"><label>Tipo evento</label>
         <select id="ltp"><option value="rifornimento">⛽ Rifornimento</option><option value="viaggio">🛣 Viaggio</option><option value="manutenzione">🔧 Manutenzione</option><option value="revisione">📋 Revisione</option><option value="altro">📌 Altro</option></select>
       </div>
-      <div class="fg full"><label>Litri (facoltativo)</label><input type="number" step="0.01" id="llt" inputmode="decimal" placeholder="Facoltativo"></div><div class="fg full"><label>Note</label><textarea id="lnt" placeholder="Descrizione..."></textarea></div>
+      <div class="fg full"><label>Note</label><textarea id="lnt" placeholder="Descrizione..."></textarea></div>
     </div>
     <div class="brow"><button class="btn btn-p btn-full" onclick="addLog(0)">+ Aggiungi</button></div>
   </div>
@@ -540,9 +539,9 @@ function addLog(quick) {
   const dt = document.getElementById(id+'dt').value||today();
   const tp = document.getElementById(id+'tp').value;
   const nt = document.getElementById(id+'nt').value;
-  const lt=parseFloat(document.getElementById(id+'lt').value)||null;
-  S.logs.push({id:Date.now(), km, date:dt, type:tp, note:nt, liters:lt});
-  document.getElementById(id+'lt').value='';toast('Log aggiunto ✓');
+  
+  S.logs.push({id:Date.now(), km, date:dt, type:tp, note:nt});
+  toast('Log aggiunto ✓');
   S.logs.sort((a,b)=>b.km-a.km);
   document.getElementById(id+'km').value='';
   document.getElementById(id+'nt').value='';
@@ -567,7 +566,7 @@ function logHtml(logs, limit, f) {
         <span class="ltype" style="background:${t.b};color:${t.c}">${t.e} ${l.type}</span>
         <div class="lkm">${l.km.toLocaleString('it')} km</div>
         <div class="ldate">${l.date}${d!==null?` · <span class="ldelta">+${d.toLocaleString('it')} km</span>`:''}</div>
-        ${l.liters?`<div class="lx">${l.liters.toLocaleString('it')} L</div>`:''}${l.note?`<div class="lnote">${esc(l.note)}</div>`:''}
+        ${l.note?`<div class="lnote">${esc(l.note)}</div>`:''}
       </div>
       <button class="btn btn-d btn-icon" onclick="delLog(${l.id})">✕</button>
     </div>`;
@@ -792,12 +791,6 @@ function renderChips(){
 }
 function renderStats(){
   const n=new Date(), ym=n.getFullYear()*12+n.getMonth(), eur=v=>Math.round(v).toLocaleString('it')+' L';
-  const cm=S.logs.filter(l=>{const d=new Date(l.date);return l.liters&&d.getFullYear()*12+d.getMonth()===ym;}).reduce((a,l)=>a+l.liters,0);
-  $('smonth').textContent=eur(cm);
-  $('stot').textContent=eur(S.logs.reduce((a,l)=>a+(l.liters||0),0));
-  const f=S.logs.filter(l=>l.liters).sort((a,b)=>a.km-b.km); let k=0,lt=0;
-  for(let i=1;i<f.length;i++){k+=f[i].km-f[i-1].km;lt+=f[i].liters;}
-  $('cons').textContent=lt>0?(k/lt).toFixed(1).replace('.',',')+' km/l':'—';
   const kmAt=e=>{const a=S.logs.filter(l=>new Date(l.date)<=e).map(l=>l.km);return a.length?Math.max(...a):0;};
   const out=[];
   for(let i=5;i>=0;i--){
@@ -811,7 +804,7 @@ function renderStats(){
 }
 function exportCSV(){
   const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
-  const rows=[['data','km','tipo','litri','note'],...[...S.logs].sort((a,b)=>a.km-b.km).map(l=>[l.date,l.km,l.type,l.liters,l.note])];
+  const rows=[['data','km','tipo','note'],...[...S.logs].sort((a,b)=>a.km-b.km).map(l=>[l.date,l.km,l.type,l.note])];
   const a=document.createElement('a');
   a.href='data:text/csv;charset=utf-8,'+encodeURIComponent('\ufeff'+rows.map(r=>r.map(q).join(';')).join('\n'));
   a.download='autotrack_log_'+today()+'.csv';a.click();toast('CSV esportato ✓');
