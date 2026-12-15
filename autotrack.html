@@ -260,6 +260,44 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
   .mgrid { grid-template-columns: 1fr 1fr; }
   .km-big { font-size: 24px; }
 }
+
+/* ── v2 · look "cruscotto" ── */
+:root{--bg:#eceff0;--surface:#fff;--surface2:#e6eaec;--text:#14191c;--text2:#5d686e;--accent:#0b7a86;--green:#2f7a2a;--r:18px;--r-sm:12px;--shadow:0 1px 0 rgba(0,0,0,.03),0 10px 28px -16px rgba(20,30,40,.28);--gauge:#ffb23e}
+@media (prefers-color-scheme:dark){:root{--bg:#0c0f11;--surface:#161b1e;--surface2:#1f2529;--text:#eef2f3;--text2:#8e9aa0;--accent:#38d2c2;--border:rgba(255,255,255,.07);--shadow:none}}
+body{font-family:'Avenir Next','Segoe UI Variable','Segoe UI',system-ui,-apple-system,sans-serif}
+.sec{animation:none}
+.card,.mc,.settings-card,.ri{box-shadow:var(--shadow)}
+.btn-p{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.btn-p{color:#06201d}}
+.btitle,.slbl,.ltype{text-transform:none;letter-spacing:0}
+.btitle{font-size:14px}.slbl{font-size:13px}.ltype{font-size:11px;padding:3px 8px;border-radius:20px}
+.hero{display:block;position:relative;overflow:hidden;color:#eef2f3;padding:20px 20px 18px;margin-bottom:14px;border-radius:24px;background:radial-gradient(120% 140% at 100% 0%,#24424a 0%,#12191c 60%)}
+.hero::after{content:"";position:absolute;right:-40px;bottom:-70px;width:190px;height:190px;border-radius:50%;border:26px solid rgba(255,178,62,.07)}
+.hero .car-name{font-size:22px}.hero .car-sub,.hero .km-lbl{color:#9db0b6}
+.hero .km-hero{text-align:left;margin-top:18px}
+.odo{display:flex;gap:4px;font-size:0}
+.odo i{font-style:normal;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:34px;font-weight:700;line-height:1;color:var(--gauge);background:#06090a;border:1px solid rgba(255,255,255,.08);border-radius:7px;padding:9px 8px;text-shadow:0 0 14px rgba(255,178,62,.45)}
+.hero .km-lbl{margin-top:8px;font-size:12px}
+.mv{font-size:18px}
+.chart{display:flex;gap:8px;height:130px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.bt{flex:1;width:100%;display:flex;align-items:flex-end}
+.bf{width:100%;border-radius:6px 6px 3px 3px;background:var(--surface2);min-height:3px}
+.bf.cur{background:var(--accent)}
+.bv{font-size:10px;color:var(--text2);height:12px;font-weight:600}.bl{font-size:11px;color:var(--text2)}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:-2px -2px 12px;padding:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1.5px solid var(--border2);background:none;color:var(--text2);border-radius:20px;padding:7px 12px;font:600 13px inherit;font-family:inherit;cursor:pointer;text-transform:capitalize}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.chip.on{color:#06201d}}
+.lx{font-size:12px;color:var(--text2);margin-top:2px;font-weight:600}
+.pb{height:7px}.pf{background-image:linear-gradient(90deg,rgba(255,255,255,.0),rgba(255,255,255,.3))}
+.bnav{border-top:none;box-shadow:0 -8px 24px -14px rgba(0,0,0,.25)}
+.bnav-btn.active{position:relative}
+.bnav-btn.active::before{content:"";position:absolute;top:0;width:28px;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
+.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + var(--safe-bot) + 16px);transform:translate(-50%,16px);background:var(--text);color:var(--bg);padding:11px 18px;border-radius:30px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:400}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
@@ -270,9 +308,9 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 
 <!-- DASHBOARD -->
 <div class="sec v" id="tab-dashboard">
-  <div class="hdr">
+  <div class="hdr hero">
     <div><div class="car-name" id="cn">La mia auto</div><div class="car-sub" id="cs">Configura in Impostazioni</div></div>
-    <div class="km-hero"><div class="km-big"><span id="tkm">0</span></div><div class="km-lbl">km attuali</div></div>
+    <div class="km-hero"><div class="km-big odo" id="tkm"></div><div class="km-lbl">km attuali</div></div>
   </div>
   <div class="mgrid">
     <div class="mc"><div class="ml">Km mese</div><div class="mv" id="kmonth">0</div></div>
@@ -280,6 +318,8 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
     <div class="mc"><div class="ml">Log totali</div><div class="mv" id="tlogs">0</div></div>
   </div>
   <div id="du"></div>
+  <div class="mgrid"><div class="mc"><div class="ml">Litri mese</div><div class="mv" id="smonth">€0</div></div><div class="mc"><div class="ml">Consumo medio</div><div class="mv" id="cons">—</div></div><div class="mc"><div class="ml">Litri totali</div><div class="mv" id="stot">€0</div></div></div>
+  <div class="card"><div class="ct">Km negli ultimi 6 mesi</div><div class="chart" id="chart"></div></div>
   <div class="card">
     <div class="ct">Aggiungi log km</div>
     <div class="fgrid g2">
@@ -288,7 +328,7 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
       <div class="fg"><label>Tipo</label>
         <select id="qtp"><option value="rifornimento">⛽ Rifornimento</option><option value="viaggio">🛣 Viaggio</option><option value="manutenzione">🔧 Manutenzione</option><option value="revisione">📋 Revisione</option><option value="altro">📌 Altro</option></select>
       </div>
-      <div class="fg full"><label>Note (facoltative)</label><input type="text" id="qnt" placeholder="Es. pieno da Eni A1..."></div>
+      <div class="fg full"><label>Litri (facoltativo)</label><input type="number" step="0.01" id="qlt" inputmode="decimal" placeholder="Facoltativo"></div><div class="fg full"><label>Note (facoltative)</label><input type="text" id="qnt" placeholder="Es. pieno da Eni A1..."></div>
     </div>
     <div class="brow"><button class="btn btn-p btn-full" onclick="addLog(1)">+ Aggiungi log</button></div>
   </div>
@@ -309,11 +349,11 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
       <div class="fg"><label>Tipo evento</label>
         <select id="ltp"><option value="rifornimento">⛽ Rifornimento</option><option value="viaggio">🛣 Viaggio</option><option value="manutenzione">🔧 Manutenzione</option><option value="revisione">📋 Revisione</option><option value="altro">📌 Altro</option></select>
       </div>
-      <div class="fg full"><label>Note</label><textarea id="lnt" placeholder="Descrizione..."></textarea></div>
+      <div class="fg full"><label>Litri (facoltativo)</label><input type="number" step="0.01" id="llt" inputmode="decimal" placeholder="Facoltativo"></div><div class="fg full"><label>Note</label><textarea id="lnt" placeholder="Descrizione..."></textarea></div>
     </div>
     <div class="brow"><button class="btn btn-p btn-full" onclick="addLog(0)">+ Aggiungi</button></div>
   </div>
-  <div class="card"><div class="ct">Storico completo</div><div id="flogs"><div class="empty">Nessun log.</div></div></div>
+  <div class="card"><div class="ct">Storico completo</div><div class="chips" id="chips"></div><div id="flogs"><div class="empty">Nessun log.</div></div></div>
 </div>
 
 <!-- PROMEMORIA -->
@@ -345,12 +385,13 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
   <div class="brow" style="margin-top:0">
     <button class="btn" style="flex:1" onclick="exportData()">📤 Esporta</button>
     <button class="btn" style="flex:1" onclick="document.getElementById('imp').click()">📥 Importa</button>
+    <button class="btn" style="flex:1" onclick="exportCSV()">📊 CSV</button>
   </div>
   <input type="file" id="imp" accept=".json" style="display:none" onchange="importData(event)">
   <div style="margin-top:12px">
     <button class="btn btn-d btn-full" onclick="resetAll()">🗑 Reset tutti i dati</button>
   </div>
-  <div style="margin-top:24px;text-align:center;font-size:12px;color:var(--text2)">AutoTrack v1.0 · Dati salvati localmente sul dispositivo</div>
+  <div style="margin-top:24px;text-align:center;font-size:12px;color:var(--text2)">AutoTrack v2.0 · Dati salvati localmente sul dispositivo</div>
 </div>
 
 </div><!-- /content -->
@@ -454,6 +495,7 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 </div>
 </div>
 
+<div class="toast" id="toast"></div>
 <script>
 const STORE = 'autotrack_v1';
 let S = { carName:'La mia auto', carModel:'', carYear:'', carPlate:'', logs:[], reminders:[] };
@@ -498,7 +540,9 @@ function addLog(quick) {
   const dt = document.getElementById(id+'dt').value||today();
   const tp = document.getElementById(id+'tp').value;
   const nt = document.getElementById(id+'nt').value;
-  S.logs.push({id:Date.now(), km, date:dt, type:tp, note:nt});
+  const lt=parseFloat(document.getElementById(id+'lt').value)||null;
+  S.logs.push({id:Date.now(), km, date:dt, type:tp, note:nt, liters:lt});
+  document.getElementById(id+'lt').value='';toast('Log aggiunto ✓');
   S.logs.sort((a,b)=>b.km-a.km);
   document.getElementById(id+'km').value='';
   document.getElementById(id+'nt').value='';
@@ -510,19 +554,20 @@ function delLog(id) { if(!confirm('Eliminare?'))return; S.logs=S.logs.filter(l=>
 
 const TC={rifornimento:{c:'#3d7018',b:'#e8f2da',e:'⛽'},viaggio:{c:'#1055a0',b:'#e3eef9',e:'🛣'},manutenzione:{c:'#995e0c',b:'#faebd6',e:'🔧'},revisione:{c:'#7a2888',b:'#f2e8f8',e:'📋'},altro:{c:'#6b6b64',b:'#eeede8',e:'📌'}};
 
-function logHtml(logs, limit) {
+function logHtml(logs, limit, f) {
   if(!logs.length) return '<div class="empty"><div class="empty-icon">📋</div>Nessun log registrato.</div>';
   const sl = [...logs].sort((a,b)=>b.km-a.km);
-  const sh = limit ? sl.slice(0,limit) : sl;
+  const f0 = f && f!=='all' ? sl.filter(l=>l.type===f) : sl;
+  const sh = limit ? f0.slice(0,limit) : f0;
   return '<div class="log-list">'+sh.map((l,i)=>{
-    const prev=sl[i+1], d=prev?l.km-prev.km:null;
+    const prev=sl[sl.indexOf(l)+1], d=prev?l.km-prev.km:null;
     const t=TC[l.type]||TC.altro;
     return `<div class="li">
       <div class="li-left">
         <span class="ltype" style="background:${t.b};color:${t.c}">${t.e} ${l.type}</span>
         <div class="lkm">${l.km.toLocaleString('it')} km</div>
         <div class="ldate">${l.date}${d!==null?` · <span class="ldelta">+${d.toLocaleString('it')} km</span>`:''}</div>
-        ${l.note?`<div class="lnote">${l.note}</div>`:''}
+        ${l.liters?`<div class="lx">${l.liters.toLocaleString('it')} L</div>`:''}${l.note?`<div class="lnote">${esc(l.note)}</div>`:''}
       </div>
       <button class="btn btn-d btn-icon" onclick="delLog(${l.id})">✕</button>
     </div>`;
@@ -566,7 +611,7 @@ function renderR() {
     if(r.lastDate) lastInfo.push(`Ultima esecuzione: ${new Date(r.lastDate).toLocaleDateString('it-IT',{day:'2-digit',month:'short',year:'numeric'})}`);
     if(r.lastKm) lastInfo.push(`a ${r.lastKm.toLocaleString('it')} km`);
     const lastStr=lastInfo.length?`<div style="font-size:12px;color:var(--text2);margin-top:4px;font-style:italic">${lastInfo.join(' · ')}</div>`:'<div style="font-size:12px;color:var(--text2);margin-top:4px;font-style:italic">Nessuna esecuzione registrata</div>';
-    return`<div class="ri ${s.u}"><div class="rh"><span class="rname">${r.name}</span>${rtag(r)}</div><div class="rdets">${detailStr(s)}</div>${lastStr}${r.notes?`<div style="font-size:12px;color:var(--text2);margin-top:5px">${r.notes}</div>`:''}<div class="pb"><div class="pf ${fc}" style="width:${pct}%"></div></div><div class="r-actions"><button class="btn btn-sm" onclick="editR(${r.id})">✎ Modifica</button><button class="btn btn-g btn-sm" onclick="done(${r.id})">✓ Fatto</button><button class="btn btn-d btn-sm" onclick="delR(${r.id})">✕</button></div></div>`;
+    return`<div class="ri ${s.u}"><div class="rh"><span class="rname">${esc(r.name)}</span>${rtag(r)}</div><div class="rdets">${detailStr(s)}</div>${lastStr}${r.notes?`<div style="font-size:12px;color:var(--text2);margin-top:5px">${esc(r.notes)}</div>`:''}<div class="pb"><div class="pf ${fc}" style="width:${pct}%"></div></div><div class="r-actions"><button class="btn btn-sm" onclick="editR(${r.id})">✎ Modifica</button><button class="btn btn-g btn-sm" onclick="done(${r.id})">✓ Fatto</button><button class="btn btn-d btn-sm" onclick="delR(${r.id})">✕</button></div></div>`;
   }).join('');
 }
 
@@ -574,7 +619,7 @@ function renderUp() {
   const urg=S.reminders.filter(r=>getStatus(r).u==='danger');
   const wrn=S.reminders.filter(r=>getStatus(r).u==='warn');
   const ok=S.reminders.filter(r=>getStatus(r).u==='ok');
-  const crd=(r)=>{const s=getStatus(r);const lastInfo=[];if(r.lastDate)lastInfo.push(`Ultima: ${new Date(r.lastDate).toLocaleDateString('it-IT',{day:'2-digit',month:'short',year:'numeric'})}`);if(r.lastKm)lastInfo.push(`${r.lastKm.toLocaleString('it')} km`);return`<div class="bc-item"><div class="bc-name">${r.name} ${rtag(r)}</div><div class="bc-detail">${detailStr(s)}</div>${lastInfo.length?`<div style="font-size:11px;color:var(--text2);margin-top:2px;font-style:italic">${lastInfo.join(' · ')}</div>`:''}</div>`;};
+  const crd=(r)=>{const s=getStatus(r);const lastInfo=[];if(r.lastDate)lastInfo.push(`Ultima: ${new Date(r.lastDate).toLocaleDateString('it-IT',{day:'2-digit',month:'short',year:'numeric'})}`);if(r.lastKm)lastInfo.push(`${r.lastKm.toLocaleString('it')} km`);return`<div class="bc-item"><div class="bc-name">${esc(r.name)} ${rtag(r)}</div><div class="bc-detail">${detailStr(s)}</div>${lastInfo.length?`<div style="font-size:11px;color:var(--text2);margin-top:2px;font-style:italic">${lastInfo.join(' · ')}</div>`:''}</div>`;};
   document.getElementById('uurg').innerHTML=urg.length?`<div class="banner banner-d"><div class="btitle"><div class="dot dot-d"></div>Scaduti — intervieni subito (${urg.length})</div>${urg.map(crd).join('')}</div>`:'';
   document.getElementById('uwrn').innerHTML=wrn.length?`<div class="banner banner-w"><div class="btitle"><div class="dot dot-w"></div>In scadenza — pianifica (${wrn.length})</div>${wrn.map(crd).join('')}</div>`:'';
   if(ok.length)document.getElementById('uok').innerHTML=`<div class="banner banner-ok"><div class="btitle"><div class="dot dot-ok"></div>Tutto in regola (${ok.length})</div>${ok.map(crd).join('')}</div>`;
@@ -597,7 +642,7 @@ function renderDash() {
 
 function render() {
   const km=getCurKm();
-  document.getElementById('tkm').textContent=km.toLocaleString('it');
+  document.getElementById('tkm').innerHTML=String(km).padStart(6,'0').split('').map(c=>'<i>'+c+'</i>').join('');
   document.getElementById('cn').textContent=S.carName||'La mia auto';
   let sub=S.carModel||''; if(S.carYear) sub+=(sub?' · ':'')+S.carYear; if(S.carPlate) sub+=(sub?' · ':'')+S.carPlate.toUpperCase();
   document.getElementById('cs').textContent=sub||'Configura in Impostazioni';
@@ -605,7 +650,7 @@ function render() {
   document.getElementById('kyear').textContent=getKmYear().toLocaleString('it');
   document.getElementById('tlogs').textContent=S.logs.length;
   document.getElementById('dlogs').innerHTML=logHtml(S.logs,5);
-  document.getElementById('flogs').innerHTML=logHtml(S.logs);
+  document.getElementById('flogs').innerHTML=logHtml(S.logs,0,flt);renderChips();renderStats();
   renderR(); renderUp(); renderDash();
 }
 
@@ -721,7 +766,7 @@ function saveSettings(){
   S.carModel=document.getElementById('set-model').value;
   S.carYear=document.getElementById('set-year').value;
   S.carPlate=document.getElementById('set-plate').value.toUpperCase();
-  save();render();
+  save();render();toast('Impostazioni salvate ✓');
   if(navigator.vibrate) navigator.vibrate(40);
 }
 function resetAll(){if(!confirm('Eliminare TUTTI i dati?'))return;S={carName:'La mia auto',carModel:'',carYear:'',carPlate:'',logs:[],reminders:[]};save();render();}
@@ -734,8 +779,42 @@ function exportData(){
 function importData(e){
   const f=e.target.files[0];if(!f)return;
   const r=new FileReader();
-  r.onload=ev=>{try{S=JSON.parse(ev.target.result);save();render();alert('Dati importati!');}catch(err){alert('File non valido.');}};
+  r.onload=ev=>{try{S=JSON.parse(ev.target.result);save();render();toast('Dati importati ✓');}catch(err){alert('File non valido.');}};
   r.readAsText(f);
+}
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let flt='all', _tt;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('show'),2000);}
+function renderChips(){
+  $('chips').innerHTML=['all',...Object.keys(TC)].map(x=>`<button class="chip${flt===x?' on':''}" onclick="flt='${x}';render()">${x==='all'?'Tutti':TC[x].e+' '+x}</button>`).join('');
+}
+function renderStats(){
+  const n=new Date(), ym=n.getFullYear()*12+n.getMonth(), eur=v=>Math.round(v).toLocaleString('it')+' L';
+  const cm=S.logs.filter(l=>{const d=new Date(l.date);return l.liters&&d.getFullYear()*12+d.getMonth()===ym;}).reduce((a,l)=>a+l.liters,0);
+  $('smonth').textContent=eur(cm);
+  $('stot').textContent=eur(S.logs.reduce((a,l)=>a+(l.liters||0),0));
+  const f=S.logs.filter(l=>l.liters).sort((a,b)=>a.km-b.km); let k=0,lt=0;
+  for(let i=1;i<f.length;i++){k+=f[i].km-f[i-1].km;lt+=f[i].liters;}
+  $('cons').textContent=lt>0?(k/lt).toFixed(1).replace('.',',')+' km/l':'—';
+  const kmAt=e=>{const a=S.logs.filter(l=>new Date(l.date)<=e).map(l=>l.km);return a.length?Math.max(...a):0;};
+  const out=[];
+  for(let i=5;i>=0;i--){
+    const s=new Date(n.getFullYear(),n.getMonth()-i,1), e=new Date(n.getFullYear(),n.getMonth()-i+1,0,23,59,59);
+    const ms=S.logs.filter(l=>{const d=new Date(l.date);return d>=s&&d<=e;}).map(l=>l.km);
+    let v=0; if(ms.length){const p=kmAt(new Date(s-1));v=Math.max(...ms)-(p||Math.min(...ms));}
+    out.push({l:s.toLocaleDateString('it-IT',{month:'short'}),v});
+  }
+  const mx=Math.max(1,...out.map(o=>o.v));
+  $('chart').innerHTML=out.map((o,i)=>`<div class="bar"><div class="bv">${o.v||''}</div><div class="bt"><div class="bf${i===5?' cur':''}" style="height:${Math.max(3,o.v/mx*100)}%"></div></div><div class="bl">${o.l}</div></div>`).join('');
+}
+function exportCSV(){
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const rows=[['data','km','tipo','litri','note'],...[...S.logs].sort((a,b)=>a.km-b.km).map(l=>[l.date,l.km,l.type,l.liters,l.note])];
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent('\ufeff'+rows.map(r=>r.map(q).join(';')).join('\n'));
+  a.download='autotrack_log_'+today()+'.csv';a.click();toast('CSV esportato ✓');
 }
 
 // PWA install prompt
